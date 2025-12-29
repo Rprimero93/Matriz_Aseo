@@ -1,6 +1,6 @@
 // ============================
 // FORM-LOGIC.JS
-// Lógica del formulario, validaciones, UX y manejo de pestañas
+// Versión optimizada para Excel en SharePoint
 // ============================
 
 // ============================
@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initValidations();
     enhanceUX();
     console.log("✅ Aplicación inicializada correctamente");
+    console.log("📊 Modo: Excel en SharePoint");
 });
 
 // ============================
@@ -196,7 +197,7 @@ function initTab2Handlers() {
     if (btnEliminar) btnEliminar.addEventListener("click", handleEliminarTab2);
     if (btnLimpiar) btnLimpiar.addEventListener("click", limpiarFormularioTab2);
 
-    console.log("✅ TAB 2 inicializado con filtro de apoyo");
+    console.log("✅ TAB 2 inicializado");
 }
 
 // 1. Cuando cambia el período
@@ -231,6 +232,8 @@ async function onCambioPeriodoTab2() {
             estado.className = "estado-envio error";
             return;
         }
+
+        console.log(`📊 ${registrosPeriodo.length} registros obtenidos del Excel`);
 
         // Extraer lista única de "Apoyo a la Supervisión"
         const apoyosUnicos = [...new Set(
@@ -317,18 +320,20 @@ function onCambioApoyoTab2() {
     estado.className = "estado-envio";
 }
 
-// 3. Cuando cambia orden de compra
+// 3. Cuando cambia orden de compra - ✅ OPTIMIZADO PARA EXCEL
 function onCambioOrdenTab2() {
     const ordenSelect = document.getElementById("ordenCompraSelectTab2");
     const apoyoSelect = document.getElementById("apoyoSelectTab2");
     const btnActualizar = document.getElementById("btnActualizar");
     const btnEliminar = document.getElementById("btnEliminar");
+    const sharePointIdHidden = document.getElementById("sharePointIdHidden");
     const ocSeleccionada = ordenSelect.value;
 
     if (!ocSeleccionada) {
         limpiarFormularioTab2();
         if (btnActualizar) btnActualizar.disabled = true;
         if (btnEliminar) btnEliminar.disabled = true;
+        if (sharePointIdHidden) sharePointIdHidden.value = "";
         return;
     }
 
@@ -342,8 +347,19 @@ function onCambioOrdenTab2() {
     );
 
     if (!registro) {
-        console.error("⚠️ No se encontró el registro");
+        console.error("⚠️ No se encontró el registro en el Excel");
         return;
+    }
+
+    // ✅ PARA EXCEL: Guardar Orden de Compra (identificador único)
+    if (sharePointIdHidden && registro["ORDEN DE COMPRA"]) {
+        sharePointIdHidden.value = registro["ORDEN DE COMPRA"];
+        console.log("🔑 Orden de Compra guardada (Key):", registro["ORDEN DE COMPRA"]);
+    } else {
+        console.error("⚠️ No se pudo guardar la Orden de Compra:", { 
+            campo: !!sharePointIdHidden, 
+            ordenCompra: registro["ORDEN DE COMPRA"] 
+        });
     }
 
     // Guardar registro en edición
@@ -359,7 +375,7 @@ function onCambioOrdenTab2() {
 
 // Llenar formulario con datos
 function llenarFormularioEdicionTab2(registro) {
-    console.log("📝 Autocompletando formulario con:", registro);
+    console.log("📝 Autocompletando formulario con datos del Excel:", registro);
 
     document.getElementById("edicionOrdenCompra").value = registro["ORDEN DE COMPRA"] || "";
     document.getElementById("edicionZona").value = registro["ZONAS"] || "";
@@ -382,9 +398,13 @@ function limpiarFormularioTab2() {
     const estado = document.getElementById("estadoTab2");
     const btnActualizar = document.getElementById("btnActualizar");
     const btnEliminar = document.getElementById("btnEliminar");
+    const sharePointIdHidden = document.getElementById("sharePointIdHidden");
 
     if (form) form.reset();
     registroEnEdicion = null;
+    
+    // Limpiar campo oculto
+    if (sharePointIdHidden) sharePointIdHidden.value = "";
     
     if (btnActualizar) btnActualizar.disabled = true;
     if (btnEliminar) btnEliminar.disabled = true;
@@ -397,11 +417,12 @@ function limpiarFormularioTab2() {
     console.log("🧹 Formulario TAB 2 limpiado");
 }
 
-// Actualizar registro
+// Actualizar registro - ✅ OPTIMIZADO PARA EXCEL
 async function handleActualizarTab2() {
     const estado = document.getElementById("estadoTab2");
     const btnActualizar = document.getElementById("btnActualizar");
     const form = document.getElementById("formularioEdicionTab2");
+    const sharePointIdHidden = document.getElementById("sharePointIdHidden");
 
     if (!validarFormulario(form)) {
         estado.innerText = "❌ Por favor completa todos los campos obligatorios";
@@ -409,14 +430,21 @@ async function handleActualizarTab2() {
         return;
     }
 
-    if (!registroEnEdicion) {
-        estado.innerText = "❌ No hay registro seleccionado";
+    // ✅ PARA EXCEL: Validar que exista la Orden de Compra (Key)
+    const ordenCompraKey = sharePointIdHidden ? sharePointIdHidden.value : null;
+    
+    if (!ordenCompraKey || !registroEnEdicion) {
+        estado.innerText = "❌ Error: No se encontró la orden de compra";
         estado.className = "estado-envio error";
+        console.error("⚠️ Orden de Compra faltante:", { 
+            campoOculto: ordenCompraKey, 
+            registroEnEdicion: registroEnEdicion?.["ORDEN DE COMPRA"] 
+        });
         return;
     }
 
+    // ✅ PAYLOAD PARA EXCEL (sin campo 'id')
     const payload = {
-        "id": registroEnEdicion.ID,
         "ordenCompra": document.getElementById("edicionOrdenCompra").value.trim(),
         "zona": document.getElementById("edicionZona").value.trim(),
         "nit": document.getElementById("edicionNit").value.trim(),
@@ -432,12 +460,13 @@ async function handleActualizarTab2() {
         "accion": "EDITAR"
     };
 
-    console.log("📤 TAB 2 - Enviando actualización:", payload);
+    console.log("📤 TAB 2 - Enviando actualización (Excel):", payload);
+    console.log("🔑 Key Column usada:", ordenCompraKey);
 
     btnActualizar.disabled = true;
     const originalText = btnActualizar.innerText;
     btnActualizar.innerText = "Actualizando...";
-    estado.innerText = "⏳ Actualizando registro...";
+    estado.innerText = "⏳ Actualizando registro en Excel...";
     estado.className = "estado-envio cargando";
 
     try {
@@ -445,7 +474,7 @@ async function handleActualizarTab2() {
         
         console.log("✅ Respuesta actualización:", result);
         
-        estado.innerText = "✔ Registro actualizado correctamente";
+        estado.innerText = "✔ Registro actualizado correctamente en Excel";
         estado.className = "estado-envio exito";
 
         setTimeout(() => {
@@ -463,15 +492,23 @@ async function handleActualizarTab2() {
     }
 }
 
-// Eliminar registro
+// Eliminar registro - ✅ OPTIMIZADO PARA EXCEL
 async function handleEliminarTab2() {
     const estado = document.getElementById("estadoTab2");
     const btnEliminar = document.getElementById("btnEliminar");
     const ordenCompra = document.getElementById("edicionOrdenCompra").value;
+    const sharePointIdHidden = document.getElementById("sharePointIdHidden");
 
-    if (!registroEnEdicion) {
-        estado.innerText = "❌ No hay registro seleccionado";
+    // ✅ PARA EXCEL: Validar que exista la Orden de Compra (Key)
+    const ordenCompraKey = sharePointIdHidden ? sharePointIdHidden.value : null;
+    
+    if (!ordenCompraKey || !registroEnEdicion) {
+        estado.innerText = "❌ Error: No se encontró la orden de compra";
         estado.className = "estado-envio error";
+        console.error("⚠️ Orden de Compra faltante:", { 
+            campoOculto: ordenCompraKey, 
+            registroEnEdicion: registroEnEdicion?.["ORDEN DE COMPRA"] 
+        });
         return;
     }
 
@@ -479,18 +516,19 @@ async function handleEliminarTab2() {
         return;
     }
 
+    // ✅ PAYLOAD PARA EXCEL (sin campo 'id')
     const payload = {
-        "id": registroEnEdicion.ID,
         "ordenCompra": ordenCompra,
         "accion": "ELIMINAR"
     };
 
-    console.log("📤 TAB 2 - Enviando eliminación:", payload);
+    console.log("📤 TAB 2 - Enviando eliminación (Excel):", payload);
+    console.log("🔑 Key Column usada:", ordenCompraKey);
 
     btnEliminar.disabled = true;
     const originalText = btnEliminar.innerText;
     btnEliminar.innerText = "Eliminando...";
-    estado.innerText = "⏳ Eliminando registro...";
+    estado.innerText = "⏳ Eliminando registro del Excel...";
     estado.className = "estado-envio cargando";
 
     try {
@@ -498,7 +536,7 @@ async function handleEliminarTab2() {
         
         console.log("✅ Respuesta eliminación:", result);
         
-        estado.innerText = "✔ Registro eliminado correctamente";
+        estado.innerText = "✔ Registro eliminado correctamente del Excel";
         estado.className = "estado-envio exito";
 
         setTimeout(() => {

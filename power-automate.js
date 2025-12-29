@@ -1,6 +1,6 @@
 // ============================
 // POWER-AUTOMATE.JS
-// Gestión de comunicación con Power Automate / SharePoint
+// Versión optimizada para Excel en SharePoint
 // ============================
 
 // ============================
@@ -24,13 +24,11 @@ const PowerAutomate = {
     
     /**
      * Crear una nueva orden de compra
-     * @param {Object} payload - Datos de la orden de compra
-     * @returns {Promise<Object>} - Respuesta del servidor
      */
     async crearOrdenCompra(payload) {
         console.log("📤 PowerAutomate.crearOrdenCompra() - Iniciando...");
         
-        if (!this._validarPayload(payload, ['ordenCompra', 'periodo'])) {
+        if (!this._validarPayload(payload, ['ordenCompra', 'periodoSelect'])) {
             throw new Error("Datos incompletos para crear orden de compra");
         }
 
@@ -43,8 +41,6 @@ const PowerAutomate = {
 
     /**
      * Obtener registros por período
-     * @param {string} periodo - Período a consultar (ej: "2024-2025")
-     * @returns {Promise<Array>} - Array de registros
      */
     async obtenerRegistrosPorPeriodo(periodo) {
         console.log("📥 PowerAutomate.obtenerRegistrosPorPeriodo() - Periodo:", periodo);
@@ -72,25 +68,28 @@ const PowerAutomate = {
             return [];
         }
 
-        console.log(`📊 ${registros.length} registros obtenidos`);
+        console.log(`📊 ${registros.length} registros obtenidos del Excel`);
         return registros;
     },
 
     /**
      * Editar una orden de compra existente
-     * @param {Object} payload - Datos actualizados con ID del registro
-     * @returns {Promise<Object>} - Respuesta del servidor
+     * ✅ MODIFICADO PARA EXCEL: No requiere campo 'id'
      */
     async editarOrdenCompra(payload) {
-        console.log("✏️ PowerAutomate.editarOrdenCompra() - ID:", payload.id);
+        console.log("✏️ PowerAutomate.editarOrdenCompra() - Orden:", payload.ordenCompra);
 
-        if (!payload.id) {
-            throw new Error("Se requiere el ID del registro para editar");
+        // ✅ PARA EXCEL: Validar solo ordenCompra (Key Column)
+        if (!payload.ordenCompra) {
+            throw new Error("Se requiere el campo 'ordenCompra' para editar");
         }
 
-        if (!this._validarPayload(payload, ['id', 'ordenCompra'])) {
+        // Validar campos básicos
+        if (!this._validarPayload(payload, ['ordenCompra'])) {
             throw new Error("Datos incompletos para editar orden de compra");
         }
+
+        console.log("🔑 Usando Key Column: ORDEN DE COMPRA =", payload.ordenCompra);
 
         return await this._enviarRequest(
             POWER_AUTOMATE_URLS.EDITAR,
@@ -101,15 +100,17 @@ const PowerAutomate = {
 
     /**
      * Eliminar una orden de compra
-     * @param {Object} payload - Datos con ID del registro
-     * @returns {Promise<Object>} - Respuesta del servidor
+     * ✅ MODIFICADO PARA EXCEL: No requiere campo 'id'
      */
     async eliminarOrdenCompra(payload) {
-        console.log("🗑️ PowerAutomate.eliminarOrdenCompra() - ID:", payload.id);
+        console.log("🗑️ PowerAutomate.eliminarOrdenCompra() - Orden:", payload.ordenCompra);
 
-        if (!payload.id) {
-            throw new Error("Se requiere el ID del registro para eliminar");
+        // ✅ PARA EXCEL: Validar solo ordenCompra (Key Column)
+        if (!payload.ordenCompra) {
+            throw new Error("Se requiere el campo 'ordenCompra' para eliminar");
         }
+
+        console.log("🔑 Usando Key Column: ORDEN DE COMPRA =", payload.ordenCompra);
 
         return await this._enviarRequest(
             POWER_AUTOMATE_URLS.ELIMINAR,
@@ -277,28 +278,8 @@ const PowerAutomate = {
     },
 
     // ============================
-    // MODO DE PRUEBA (OPCIONAL)
+    // UTILIDADES DE DEPURACIÓN
     // ============================
-
-    /**
-     * Simular respuesta de Power Automate (para testing)
-     */
-    async simularRespuesta(accion, payload) {
-        console.log("🧪 MODO PRUEBA - Simulando:", accion);
-        console.log("📦 Datos:", payload);
-
-        await this._esperar(1000); // Simular latencia
-
-        return {
-            success: true,
-            message: `Simulación exitosa: ${accion}`,
-            data: {
-                id: Math.random().toString(36).substr(2, 9),
-                timestamp: new Date().toISOString(),
-                ...payload
-            }
-        };
-    },
 
     /**
      * Verificar conectividad con Power Automate
@@ -340,7 +321,8 @@ const PowerAutomate = {
             urls: POWER_AUTOMATE_URLS,
             timeout: REQUEST_TIMEOUT,
             maxRetries: MAX_RETRIES,
-            version: "1.0.0"
+            modo: "Excel en SharePoint",
+            version: "2.0.0"
         };
     }
 };
@@ -349,7 +331,8 @@ const PowerAutomate = {
 // EXPORTAR
 // ============================
 console.log("✅ Power Automate Module cargado");
-console.log("📊 Configuración:", {
+console.log("📊 Modo: Excel en SharePoint");
+console.log("📋 Configuración:", {
     timeout: `${REQUEST_TIMEOUT/1000}s`,
     maxRetries: MAX_RETRIES,
     endpoints: Object.keys(POWER_AUTOMATE_URLS).length
@@ -362,7 +345,6 @@ window.PowerAutomate = PowerAutomate;
 // UTILIDADES DE DEPURACIÓN
 // ============================
 
-// Activar modo debug (opcional)
 window.PowerAutomate.debug = {
     /**
      * Ver todas las URLs configuradas

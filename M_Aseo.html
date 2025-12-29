@@ -25,20 +25,20 @@
 
             <!-- TAB 1: Crear Ordenes -->
             <div id="tab1" class="tab-pane active" role="tabpanel">
-                <div class="form-section periodo-section" aria-hidden="false">
+                <div class="form-section periodo-section">
                     <label class="section-label" for="periodoSelect">Periodo</label>
                     <div class="periodo-select-container">
                         <select id="periodoSelect" name="periodoSelect" class="periodo-select" required>
                             <option value="">Seleccione un período</option>
-                            <option value="2024-2025">2025-2026</option>
-                            <option value="2025-2026">2024-2025</option>
+                            <option value="2025-2026">2025-2026</option>
+                            <option value="2024-2025">2024-2025</option>
                         </select>
                     </div>
                 </div>
 
                 <form id="ordenCompraForm" novalidate autocomplete="off" aria-label="Formulario orden de compra">
                     <div class="form-grid">
-                        <!-- Fila 2: Orden de Compra, Zona, NIT -->
+                        <!-- Fila 1: Orden de Compra, Zona, NIT -->
                         <div class="form-group">
                             <label for="ordenCompra">Orden de Compra</label>
                             <input type="text" id="ordenCompra" name="ordenCompra" placeholder="Número de orden"
@@ -55,7 +55,7 @@
                             <input type="text" id="nit" name="nit" placeholder="Número de NIT" required>
                         </div>
 
-                        <!-- Fila 3: Territorial, Fecha inicio, Fecha terminacion -->
+                        <!-- Fila 2: Territorial, Fecha inicio, Fecha terminacion -->
                         <div class="form-group">
                             <label for="territorial">Territorial</label>
                             <select id="territorial" name="territorial" required>
@@ -89,14 +89,14 @@
                             <input type="date" id="fechaTerminacion" name="fechaTerminacion" required>
                         </div>
 
-                        <!-- Fila 4: Objeto (ancho completo) -->
+                        <!-- Fila 3: Objeto (ancho completo) -->
                         <div class="form-group full-width">
                             <label for="objeto">Objeto</label>
                             <textarea id="objeto" name="objeto" rows="3"
                                 placeholder="Descripción del objeto de la orden" required></textarea>
                         </div>
 
-                        <!-- Fila 5: Proveedor, Supervisor, Apoyo -->
+                        <!-- Fila 4: Proveedor, Supervisor, Apoyo -->
                         <div class="three-columns full-width">
                             <div class="form-group">
                                 <label for="proveedor">Proveedor</label>
@@ -117,7 +117,7 @@
                             </div>
                         </div>
 
-                        <!-- Fila 6: Link (full width) -->
+                        <!-- Fila 5: Link (full width) -->
                         <div class="form-group full-width">
                             <label for="linkColombiaCompra">Link de Colombia Compra</label>
                             <input type="url" id="linkColombiaCompra" name="linkColombiaCompra"
@@ -136,11 +136,10 @@
                 </form>
             </div>
 
-<!-- TAB 2: EDICIÓN Y ELIMINACIÓN CON FILTRO DE APOYO -->
-
-            <div id="tab2" class="tab-pane" role="tabpanel" aria-hidden="true">
+            <!-- TAB 2: EDICIÓN Y ELIMINACIÓN -->
+            <div id="tab2" class="tab-pane" role="tabpanel">
                 <!-- Sección 1: Período -->
-                <div class="form-section periodo-section-tab2" aria-hidden="false">
+                <div class="form-section periodo-section-tab2">
                     <label class="section-label" for="periodoSelectTab2">Periodo</label>
                     <div class="periodo-select-container">
                         <select id="periodoSelectTab2" name="periodoSelectTab2" class="periodo-select" required>
@@ -151,8 +150,8 @@
                     </div>
                 </div>
 
-                <!-- Sección 2: Apoyo a la Supervisión (NUEVO) -->
-                <div class="form-section apoyo-section-tab2" aria-hidden="false">
+                <!-- Sección 2: Apoyo a la Supervisión -->
+                <div class="form-section apoyo-section-tab2">
                     <label class="section-label" for="apoyoSelectTab2">Apoyo a la Supervisión</label>
                     <div class="apoyo-select-container">
                         <select id="apoyoSelectTab2" name="apoyoSelectTab2" class="apoyo-select" required disabled>
@@ -162,13 +161,15 @@
                 </div>
 
                 <!-- Sección 3: Orden de Compra -->
-                <div class="form-section orden-section-tab2" aria-hidden="false">
+                <div class="form-section orden-section-tab2">
                     <label class="section-label" for="ordenCompraSelectTab2">Orden de Compra</label>
                     <div class="orden-select-container">
                         <select id="ordenCompraSelectTab2" name="ordenCompraSelectTab2" class="orden-select" required
                             disabled>
                             <option value="">Primero selecciona período y apoyo</option>
                         </select>
+                        <!-- ✅ CAMPO OCULTO PARA GUARDAR ORDEN DE COMPRA -->
+                        <input type="hidden" id="sharePointIdHidden" name="sharePointIdHidden">
                     </div>
                 </div>
 
@@ -275,20 +276,21 @@
             </div>
 
             <!-- TAB 3 -->
-            <div id="tab3" class="tab-pane" role="tabpanel" aria-hidden="true">
+            <div id="tab3" class="tab-pane" role="tabpanel">
                 <h2>Facturación</h2>
                 <p>Formulario de facturación - en desarrollo.</p>
             </div>
 
             <!-- TAB 4 -->
-            <div id="tab4" class="tab-pane" role="tabpanel" aria-hidden="true">
+            <div id="tab4" class="tab-pane" role="tabpanel">
                 <h2>Observaciones</h2>
                 <p>Campo para observaciones - en desarrollo.</p>
             </div>
         </div>
     </div>
 
-<script src="power-automate.js"></script>
-<script src="form-logic.js"></script>
+    <script src="power-automate.js"></script>
+    <script src="form-logic.js"></script>
 </body>
-</html>
+
+</html
